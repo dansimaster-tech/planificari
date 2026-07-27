@@ -189,10 +189,10 @@ export default function TimelineBoard() {
 
   return (
     <DragDropContext onDragEnd={onDragEnd}>
-      <div className="flex h-full gap-6 overflow-hidden p-6">
+      <div className="flex h-full flex-col md:flex-row gap-4 md:gap-6 overflow-hidden p-4 md:p-6">
 
         {/* ── Toolbox (Left Panel) ── */}
-        <aside className="flex h-full w-72 shrink-0 flex-col overflow-y-auto pr-2 custom-scrollbar">
+        <aside className="flex flex-col w-full md:w-72 shrink-0 md:h-full overflow-visible md:overflow-y-auto pr-0 md:pr-2 custom-scrollbar">
           <h2 className="mb-3 text-sm font-bold uppercase tracking-wider text-gray-900 border-b-2 border-gray-900 pb-2">
             Trusa de instrumente
           </h2>
@@ -202,7 +202,7 @@ export default function TimelineBoard() {
               <div
                 ref={provided.innerRef}
                 {...provided.droppableProps}
-                className="space-y-2"
+                className="flex flex-row md:flex-col gap-2 overflow-x-auto md:overflow-visible pb-2 md:pb-0 custom-scrollbar"
               >
                 {GENERATORS.map((gen, index) => {
                   const Icon = gen.icon
@@ -217,7 +217,7 @@ export default function TimelineBoard() {
                           ref={provided.innerRef}
                           {...provided.draggableProps}
                           {...provided.dragHandleProps}
-                          className={`flex items-center gap-3 rounded-lg border-2 border-gray-900 px-3 py-2.5 text-sm font-bold ${gen.color} ${
+                          className={`flex items-center gap-3 rounded-lg border-2 border-gray-900 px-3 py-2.5 text-sm font-bold shrink-0 ${gen.color} ${
                             snapshot.isDragging ? 'shadow-lg ring-2 ring-black' : ''
                           }`}
                         >
@@ -300,7 +300,7 @@ export default function TimelineBoard() {
         </aside>
 
         {/* ── Axa Timpului (Timeline) ── */}
-        <main className="flex-1 h-full min-w-0 overflow-y-auto pr-4 custom-scrollbar">
+        <main className="flex-1 min-w-0 overflow-y-auto pr-2 md:pr-4 custom-scrollbar">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b-2 border-gray-900 pb-2">
             <h2 className="text-sm font-bold uppercase tracking-wider text-gray-900">
               Axa Timpului

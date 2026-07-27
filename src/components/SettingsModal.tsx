@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from 'react'
-import { X, Check, Building2, User, Calendar, GraduationCap, Plus, Trash2 } from 'lucide-react'
+import { X, Check, Building2, User, Calendar, GraduationCap, Plus, Trash2, Code } from 'lucide-react'
 import { usePlannerStore, useActiveSession } from '../store/usePlannerStore'
 import type { SchoolClass, Vacation } from '../types'
 import ConfirmDialog from './ConfirmDialog'
@@ -21,12 +21,15 @@ export default function SettingsModal({ open, onClose }: SettingsModalProps) {
   const removeClass = usePlannerStore((s) => s.removeClass)
   const updateClass = usePlannerStore((s) => s.updateClass)
 
-  const [activeTab, setActiveTab] = useState<SettingsTab>('school')
+const [activeTab, setActiveTab] = useState<SettingsTab>('school')
   const [local, setLocal] = useState({ ...schoolConfig })
-  const [discipline, setDiscipline] = useState(session?.discipline ?? '')
   const [newClassName, setNewClassName] = useState('')
   const [newClassHours, setNewClassHours] = useState(1)
   const [classPendingRemoval, setClassPendingRemoval] = useState<SchoolClass | null>(null)
+  const [showJsonImport, setShowJsonImport] = useState(false)
+  const [jsonInput, setJsonInput] = useState('')
+  const [jsonError, setJsonError] = useState<string | null>(null)
+  const [discipline, setDiscipline] = useState(session?.discipline ?? '')
 
   const handleChange = useCallback((field: string, value: string) => {
     setLocal((prev) => ({ ...prev, [field]: value }))
@@ -124,6 +127,42 @@ export default function SettingsModal({ open, onClose }: SettingsModalProps) {
       vacations: (prev.vacations ?? []).filter((v) => v.id !== vacId),
     }))
   }, [])
+
+  const handleApplyJson = useCallback(() => {
+    if (!jsonInput.trim()) {
+      setJsonError('Introduceti un JSON valid.')
+      return
+    }
+
+    try {
+      const parsed = JSON.parse(jsonInput)
+
+      // Apply academic year dates
+      if (parsed.academicYearStart) {
+        setLocal((prev) => ({ ...prev, academicYearStart: parsed.academicYearStart }))
+      }
+      if (parsed.academicYearEnd) {
+        setLocal((prev) => ({ ...prev, academicYearEnd: parsed.academicYearEnd }))
+      }
+
+      // Apply vacations
+      if (Array.isArray(parsed.vacations)) {
+        const vacations = parsed.vacations.map((v: any, index: number) => ({
+          id: v.id || `vac-${Date.now()}-${index}-${Math.random().toString(36).slice(2, 8)}`,
+          name: v.name?.trim() || `Vacanta ${index + 1}`,
+          startDate: v.startDate || '',
+          endDate: v.endDate || '',
+        }))
+        setLocal((prev) => ({ ...prev, vacations }))
+      }
+
+setShowJsonImport(false)
+      setJsonInput('')
+      setJsonError(null)
+    } catch (e) {
+      setJsonError('JSON invalid: ' + (e instanceof Error ? e.message : 'Format necunoscut'))
+    }
+  }, [jsonInput])
 
   useEffect(() => {
     if (!open) return
@@ -298,16 +337,67 @@ export default function SettingsModal({ open, onClose }: SettingsModalProps) {
 
                 <div className="flex items-center justify-between mb-2">
                   <label className="text-xs font-bold text-gray-700">Vacante</label>
-                  <button
-                    onClick={handleAddVacation}
-                    className="inline-flex items-center gap-1 rounded bg-black px-2 py-1 text-[11px] font-bold text-white transition hover:bg-gray-800"
-                  >
-                    <Plus size={12} />
-                    Adauga vacanta
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => { setShowJsonImport(!showJsonImport); setJsonError(null); setJsonInput(''); }}
+                      className="inline-flex items-center gap-1 rounded bg-gray-800 px-2 py-1 text-[11px] font-bold text-white transition hover:bg-gray-700"
+                    >
+                      <Code size={12} />
+                      Import JSON
+                    </button>
+                    <button
+                      onClick={handleAddVacation}
+                      className="inline-flex items-center gap-1 rounded bg-black px-2 py-1 text-[11px] font-bold text-white transition hover:bg-gray-800"
+                    >
+                      <Plus size={12} />
+                      Adauga vacanta
+                    </button>
+                  </div>
                 </div>
 
-                <div className="space-y-3">
+                {/* JSON Import Panel */}
+                {showJsonImport && (
+                  <div className="mb-4 rounded-lg border-2 border-black bg-gray-50 p-3">
+                    <p className="mb-2 text-xs text-gray-700">
+                      Lipiti un JSON generat de AI cu structura anului scolar. Exemplu prompt AI:
+                    </p>
+                    <p className="mb-2 text-[10px] text-gray-600 font-mono bg-white rounded border border-gray-300 p-2">
+                      {`{
+  "academicYearStart": "2024-09-09",
+  "academicYearEnd": "2025-06-20",
+  "vacations": [
+    { "name": "Vacanta de toamna", "startDate": "2024-10-28", "endDate": "2024-11-01" }
+  ]
+}`}
+                    </p>
+                    {jsonError && (
+                      <p className="mb-2 text-xs text-red-700 bg-red-50 rounded border border-red-200 p-2">{jsonError}</p>
+                    )}
+                    <textarea
+                      value={jsonInput}
+                      onChange={(e) => setJsonInput(e.target.value)}
+                      placeholder='{"academicYearStart": "2024-09-09", "academicYearEnd": "2025-06-20", "vacations": [{"name": "Vacanta de toamna", "startDate": "2024-10-28", "endDate": "2024-11-01"}]}'
+                      className="mb-2 w-full rounded border-2 border-black px-2 py-1.5 text-xs text-black placeholder:text-gray-400 focus:outline-none font-mono"
+                      rows={6}
+                    />
+                    <div className="flex justify-end gap-2">
+                      <button
+                        onClick={() => { setShowJsonImport(false); setJsonError(null); setJsonInput(''); }}
+                        className="rounded border-2 border-black px-3 py-1 text-xs font-bold text-gray-700 hover:bg-gray-100"
+                      >
+                        Anuleaza
+                      </button>
+                      <button
+                        onClick={handleApplyJson}
+                        className="rounded bg-blue-700 px-3 py-1 text-xs font-bold text-white transition hover:bg-blue-800"
+                      >
+                        Aplica Datele
+                      </button>
+                    </div>
+</div>
+                )}
+
+                <div>
                   {(local.vacations ?? []).map((vac) => (
                     <div key={vac.id} className="flex items-end gap-2 rounded border-2 border-black bg-white p-3">
                       <div className="flex-1">
