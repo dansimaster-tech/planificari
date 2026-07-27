@@ -106,8 +106,8 @@ export default function Header() {
 
   return (
     <>
-      <header className="flex items-center justify-between border-b-2 border-gray-900 bg-white px-6 py-3">
-        <div className="flex items-center gap-4">
+      <header className="flex flex-col md:flex-row md:items-center justify-between border-b-2 border-gray-900 bg-white px-4 md:px-6 py-3 gap-4 md:gap-0">
+        <div className="flex flex-wrap items-center gap-2 md:gap-4">
           <h1 className="text-lg font-bold text-black">
             <span className="text-indigo-700">EduPlanner</span>
           </h1>
@@ -268,23 +268,23 @@ export default function Header() {
           </select>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 md:gap-3 overflow-x-auto w-full md:w-auto pb-2 md:pb-0 custom-scrollbar">
           <button
             onClick={() => setConfirmDistributeOpen(true)}
             disabled={masterTokens.length === 0}
             title="Distribuie jetoanele la toate clasele"
-            className="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-bold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-bold text-white shrink-0 transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-40"
           >
             <GitBranch size={16} />
             Distribuie
           </button>
 
-          <div className="h-5 w-px bg-gray-900" />
+          <div className="h-5 w-px bg-gray-900 shrink-0" />
 
           <button
             onClick={exportProject}
             title="Salveaza proiectul pe disc"
-            className="inline-flex items-center gap-2 rounded-lg border-2 border-gray-900 bg-white px-4 py-2 text-sm font-bold text-black transition hover:bg-gray-100"
+            className="inline-flex items-center gap-2 rounded-lg border-2 border-gray-900 bg-white px-4 py-2 text-sm font-bold text-black shrink-0 transition hover:bg-gray-100"
           >
             <Save size={16} />
             Salveaza
@@ -292,7 +292,7 @@ export default function Header() {
           <button
             onClick={() => fileInputRef.current?.click()}
             title="Incarca un proiect salvat"
-            className="inline-flex items-center gap-2 rounded-lg border-2 border-gray-900 bg-white px-4 py-2 text-sm font-bold text-black transition hover:bg-gray-100"
+            className="inline-flex items-center gap-2 rounded-lg border-2 border-gray-900 bg-white px-4 py-2 text-sm font-bold text-black shrink-0 transition hover:bg-gray-100"
           >
             <FolderOpen size={16} />
             Incarca
@@ -305,11 +305,11 @@ export default function Header() {
             className="hidden"
           />
 
-          <div className="h-5 w-px bg-gray-900" />
+          <div className="h-5 w-px bg-gray-900 shrink-0" />
 
           <button
             onClick={() => setImportOpen(true)}
-            className="inline-flex items-center gap-2 rounded-lg border-2 border-gray-900 bg-white px-4 py-2 text-sm font-bold text-black transition hover:bg-gray-100"
+            className="inline-flex items-center gap-2 rounded-lg border-2 border-gray-900 bg-white px-4 py-2 text-sm font-bold text-black shrink-0 transition hover:bg-gray-100"
           >
             <Upload size={16} />
             Importa
@@ -318,7 +318,7 @@ export default function Header() {
             onClick={handlePDF}
             disabled={!hasAnyTokens}
             title="Exporta planificarea sintetica pentru toate clasele"
-            className="inline-flex items-center gap-2 rounded-lg bg-indigo-700 px-4 py-2 text-sm font-bold text-white transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex items-center gap-2 rounded-lg bg-indigo-700 px-4 py-2 text-sm font-bold text-white shrink-0 transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-40"
           >
             <FileText size={16} />
             PDF
@@ -327,7 +327,7 @@ export default function Header() {
             onClick={handleICal}
             disabled={!activeClass}
             title="Exporta calendarul pentru clasa activa"
-            className="inline-flex items-center gap-2 rounded-lg border-2 border-gray-900 bg-white px-4 py-2 text-sm font-bold text-black transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex items-center gap-2 rounded-lg border-2 border-gray-900 bg-white px-4 py-2 text-sm font-bold text-black shrink-0 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Calendar size={16} />
             iCal
@@ -336,7 +336,7 @@ export default function Header() {
             onClick={() => setSettingsOpen(true)}
             aria-label="Setari"
             title="Setari"
-            className="inline-flex items-center gap-2 rounded-lg border-2 border-gray-900 bg-white px-3 py-2 text-sm font-bold text-black transition hover:bg-gray-100"
+            className="inline-flex items-center gap-2 rounded-lg border-2 border-gray-900 bg-white px-3 py-2 text-sm font-bold text-black shrink-0 transition hover:bg-gray-100"
           >
             <Settings size={16} />
           </button>
